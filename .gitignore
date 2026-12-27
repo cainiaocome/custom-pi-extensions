@@ -1,0 +1,7 @@
+tmp/
+markdown-for-ai/
+claude-code-result/
+reference-repos/
+node_modules/
+coverage/
+*.log

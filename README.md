@@ -1,0 +1,145 @@
+# custom-pi-extensions
+
+Personal [Pi](https://pi.dev) extensions packaged as one Pi package.
+
+| Extension | Entry point | What it does |
+|---|---|---|
+| [pin-model](docs/pin-model.md) | `extensions/pin-model.ts` | Pin one model for every session; switch to it on startup/resume while still honoring `--model`. |
+| [vercel-token-pass](docs/vercel-token-pass.md) | `extensions/vercel-token-pass.ts` | Replaces the static Vercel AI Gateway catalog with the token-scoped `GET /v1/models` list. |
+
+Both extensions are independent; install the package and load only the ones you want.
+
+## Requirements
+
+- Pi `>= 1.10.0`
+- Node.js `>= 22.18` for running the test suite with native TypeScript support
+
+## Install
+
+Install the whole package from Git:
+
+```bash
+pi install git:github.com/cainiaocome/custom-pi-extensions
+```
+
+Or try it for one invocation without changing settings:
+
+```bash
+pi -e git:github.com/cainiaocome/custom-pi-extensions
+```
+
+For local development, install the checkout by absolute path (local paths are not copied):
+
+```bash
+pi install /path/to/custom-pi-extensions
+# or load just one file for one run
+pi -e ./extensions/pin-model.ts
+```
+
+### Choose which extensions to load
+
+By default both extensions load. To keep only one, use the object form in
+`~/.pi/agent/settings.json` (or `.pi/settings.json` with `--local`). Filters
+narrow the package manifest; they cannot enable resources the package did not
+declare.
+
+```json
+{
+  "packages": [
+    {
+      "source": "git:github.com/cainiaocome/custom-pi-extensions",
+      "extensions": ["extensions/pin-model.ts", "!extensions/vercel-token-pass.ts"]
+    }
+  ]
+}
+```
+
+Or toggle discovered resources interactively with `pi config` (press Tab to
+switch between personal and project scope; use `pi config --local` to start
+with project overrides).
+
+Common package management commands:
+
+```bash
+pi list
+pi update --extensions
+pi remove git:github.com/cainiaocome/custom-pi-extensions
+```
+
+## Extensions
+
+### pin-model
+
+Pin a model once and have every new, resumed, or reloaded session use it.
+
+```text
+/pin-model                 # searchable picker (or prints the current pin without UI)
+/pin-model provider/model  # pin by exact reference
+/pin-model <unique-id>     # unique bare id or fuzzy match also works
+/pin-model off             # clear the pin (also: clear, none, unpin)
+```
+
+The pin is stored in `$PI_CODING_AGENT_DIR/pinned-model.json` (default
+`~/.pi/agent/pinned-model.json`) with owner-only permissions. An explicit
+`--model` CLI flag still wins for that process. See
+[docs/pin-model.md](docs/pin-model.md) for behavior, precedence, and
+troubleshooting.
+
+### vercel-token-pass
+
+Built-in Pi lists hundreds of Vercel AI Gateway models. This extension asks
+`GET https://ai-gateway.vercel.sh/v1/models` with your credential, so the
+catalog matches what your token can actually use.
+
+Credentials are resolved like Pi does:
+
+1. `vercel-ai-gateway` API-key entry in `$PI_CODING_AGENT_DIR/auth.json`
+   (literal or `!command` helper)
+2. `AI_GATEWAY_API_KEY` environment variable
+
+If no key is found or startup discovery fails, the extension logs a warning
+and leaves Pi's built-in catalog untouched. See
+[docs/vercel-token-pass.md](docs/vercel-token-pass.md) for details.
+
+## Repository layout
+
+```text
+.
+├── extensions/                 # Pi extension entry points (declared in package.json)
+│   ├── pin-model.ts
+│   └── vercel-token-pass.ts
+├── src/                        # Testable core logic (no Pi runtime required)
+│   ├── pin-model-core.ts
+│   └── vercel-token-pass-core.ts
+├── tests/                      # node:test unit and extension wiring tests
+├── docs/                       # Detailed per-extension documentation
+├── package.json                # Pi package manifest + dev dependencies
+├── Makefile                    # Convenience targets
+└── tsconfig.json
+```
+
+The Pi host packages used by extensions (`@earendil-works/pi-ai`,
+`@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`) are declared as
+`peerDependencies` and mapped by Pi at runtime. They are only in
+`devDependencies` for local typechecking and tests; they are not bundled.
+
+## Development
+
+```bash
+npm install
+make test        # node --test
+make typecheck   # tsc --noEmit
+make check       # typecheck + tests
+```
+
+Tests are offline: gateway HTTP calls use injected/mock `fetch`, and file I/O
+uses temporary agent directories. Do not point tests at a real agent directory.
+
+## Security notes
+
+- No credentials are stored in this repository. Runtime credentials are read
+  from Pi's agent directory or the environment, and tokens are never logged.
+- Before adding any sensitive file, check the repository's existing
+  `git-crypt` setup and follow the rules in `AGENTS.md`.
+- Extensions execute with your full user permissions. Review changes before
+  installing a package update.
