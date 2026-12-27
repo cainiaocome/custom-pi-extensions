@@ -6,8 +6,9 @@ Personal [Pi](https://pi.dev) extensions packaged as one Pi package.
 |---|---|---|
 | [pin-model](docs/pin-model.md) | `extensions/pin-model.ts` | Pin one model for every session; switch to it on startup/resume while still honoring `--model`. |
 | [vercel-token-pass](docs/vercel-token-pass.md) | `extensions/vercel-token-pass.ts` | Replaces the static Vercel AI Gateway catalog with the token-scoped `GET /v1/models` list. |
+| [web-tools](docs/web-tools.md) | `extensions/web-tools.ts` | Adds direct `web_search` and `web_fetch` tools backed by Exa's HTTP API (no MCP server needed). |
 
-Both extensions are independent; install the package and load only the ones you want.
+All extensions are independent; install the package and load only the ones you want.
 
 ## Requirements
 
@@ -38,7 +39,7 @@ pi -e ./extensions/pin-model.ts
 
 ### Choose which extensions to load
 
-By default both extensions load. To keep only one, use the object form in
+By default all extensions load. To keep only some, use the object form in
 `~/.pi/agent/settings.json` (or `.pi/settings.json` with `--local`). Filters
 narrow the package manifest; they cannot enable resources the package did not
 declare.
@@ -48,7 +49,11 @@ declare.
   "packages": [
     {
       "source": "git:github.com/cainiaocome/custom-pi-extensions",
-      "extensions": ["extensions/pin-model.ts", "!extensions/vercel-token-pass.ts"]
+      "extensions": [
+        "extensions/pin-model.ts",
+        "!extensions/vercel-token-pass.ts",
+        "!extensions/web-tools.ts"
+      ]
     }
   ]
 }
@@ -101,16 +106,32 @@ If no key is found or startup discovery fails, the extension logs a warning
 and leaves Pi's built-in catalog untouched. See
 [docs/vercel-token-pass.md](docs/vercel-token-pass.md) for details.
 
+### web-tools
+
+Adds two tools that call Exa's HTTP API directly, replacing a basic Exa MCP
+server:
+
+- `web_search({ query, numResults? })` — ranked results with URLs and excerpts.
+- `web_fetch({ url, maxCharacters? })` — readable page content for a URL.
+
+The key is resolved per call from `EXA_API_KEY`, `<agent-dir>/auth.json`
+(`exa` API-key entry), `<agent-dir>/web-tools.json` (`exaApiKey`), or, as a
+migration fallback, the `x-api-key` header of `mcpServers.exa` in
+`<agent-dir>/mcp.json`. See [docs/web-tools.md](docs/web-tools.md) for
+credential setup and MCP migration.
+
 ## Repository layout
 
 ```text
 .
 ├── extensions/                 # Pi extension entry points (declared in package.json)
 │   ├── pin-model.ts
-│   └── vercel-token-pass.ts
+│   ├── vercel-token-pass.ts
+│   └── web-tools.ts
 ├── src/                        # Testable core logic (no Pi runtime required)
 │   ├── pin-model-core.ts
-│   └── vercel-token-pass-core.ts
+│   ├── vercel-token-pass-core.ts
+│   └── web-tools-core.ts
 ├── tests/                      # node:test unit and extension wiring tests
 ├── docs/                       # Detailed per-extension documentation
 ├── package.json                # Pi package manifest + dev dependencies
@@ -119,8 +140,8 @@ and leaves Pi's built-in catalog untouched. See
 ```
 
 The Pi host packages used by extensions (`@earendil-works/pi-ai`,
-`@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`) are declared as
-`peerDependencies` and mapped by Pi at runtime. They are only in
+`@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`, `typebox`) are
+declared as `peerDependencies` and mapped by Pi at runtime. They are only in
 `devDependencies` for local typechecking and tests; they are not bundled.
 
 ## Development

@@ -5,7 +5,7 @@ This repository is a single Pi package containing personal extensions.
 ## Commands
 
 - `make help` — list targets
-- `make check` — typecheck (`tsc --noEmit`) and tests (`node --test`)
+- `make check` — typecheck (`tsc --noEmit`) and tests (`node --test tests`)
 - `make test` — run tests only (offline; uses temp agent dirs and mocked fetch)
 - `make typecheck` — type-check only
 
