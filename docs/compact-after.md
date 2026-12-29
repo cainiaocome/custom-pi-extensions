@@ -1,8 +1,9 @@
 # compact-after
 
-A one-shot compaction alarm. Arm it before starting a long-running task, walk
-away, and Pi compacts the session once after the agent settles. The alarm is
-consumed automatically and does not repeat on later runs.
+A one-shot compaction alarm. Send a long-running task, arm the alarm while Pi
+is still working on it (or arm it before sending the task), walk away, and Pi
+compacts the session once after the agent settles. The alarm is consumed
+automatically and does not repeat on later runs.
 
 ## Usage
 
@@ -17,9 +18,16 @@ Cancel aliases: `off`, `clear`, `disarm`, `unset`. Status aliases: `show`.
 
 Typical workflow:
 
-1. Type `/compact-after` (optionally with summary instructions).
-2. Send the long task prompt.
-3. When the task finishes and Pi reaches `agent_settled`, compaction runs once.
+1. Send the long task prompt.
+2. While Pi is still processing it, type `/compact-after` (optionally with
+   summary instructions) and press Enter.
+3. Walk away. When the task finishes and Pi reaches `agent_settled`, compaction
+   runs once.
+
+Extension commands execute immediately even while Pi is streaming, so arming
+the alarm mid-run does not interrupt or steer the task and does not get queued
+as model input. You can also arm before sending the task; the behavior is the
+same.
 
 While armed, the extension shows `compact when done` in Pi's status area.
 
@@ -32,6 +40,8 @@ While armed, the extension shows `compact when done` in Pi's status area.
   never re-trigger the alarm.
 - The alarm is one-shot: after a run settles, later runs do not compact unless
   `/compact-after` is armed again.
+- Arming during a run applies to that run: `/compact-after` executes immediately
+  without aborting or queueing into the active agent run.
 - If the armed run is aborted, the alarm still fires once at `agent_settled`.
   Use `/compact-after cancel` before aborting if you do not want that.
 - Calls `ctx.compact({ customInstructions, onComplete, onError })`. Completion

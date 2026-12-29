@@ -92,9 +92,10 @@ pi remove git:github.com/cainiaocome/custom-pi-extensions
 
 ### compact-after
 
-Arm a one-shot compaction alarm before starting a long task. The next time Pi
-fully settles (`agent_settled`), the session is compacted once and the alarm
-is automatically consumed.
+Send a long task, then arm a one-shot compaction alarm while Pi is still
+working on it (extension commands run immediately even during streaming). The
+next time Pi fully settles (`agent_settled`), the session is compacted once and
+the alarm is automatically consumed.
 
 ```text
 /compact-after                              # compact after the next completed run
