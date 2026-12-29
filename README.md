@@ -4,6 +4,7 @@ Personal [Pi](https://pi.dev) extensions packaged as one Pi package.
 
 | Extension | Entry point | What it does |
 |---|---|---|
+| [compact-after](docs/compact-after.md) | `extensions/compact-after.ts` | One-shot alarm that compacts the session once after the next agent run settles. |
 | dummy | `extensions/dummy.ts` | Intentionally minimal extension used to demonstrate package resource exclusion in `settings.json`. |
 | [pin-model](docs/pin-model.md) | `extensions/pin-model.ts` | Pin one model for every session; switch to it on startup/resume while still honoring `--model`. |
 | [vercel-token-pass](docs/vercel-token-pass.md) | `extensions/vercel-token-pass.ts` | Replaces the static Vercel AI Gateway catalog with the token-scoped `GET /v1/models` list. |
@@ -89,6 +90,22 @@ pi remove git:github.com/cainiaocome/custom-pi-extensions
 
 ## Extensions
 
+### compact-after
+
+Arm a one-shot compaction alarm before starting a long task. The next time Pi
+fully settles (`agent_settled`), the session is compacted once and the alarm
+is automatically consumed.
+
+```text
+/compact-after                              # compact after the next completed run
+/compact-after focus on the migration plan  # arm with custom summary instructions
+/compact-after status                       # show whether an alarm is armed
+/compact-after cancel                       # disarm (aliases: off, clear, disarm, unset)
+```
+
+The alarm is in-memory and specific to the current extension instance. See
+[docs/compact-after.md](docs/compact-after.md) for details.
+
 ### pin-model
 
 Pin a model once and have every new, resumed, or reloaded session use it.
@@ -141,11 +158,13 @@ credential setup and MCP migration.
 ```text
 .
 ├── extensions/                 # Pi extension entry points (declared in package.json)
+│   ├── compact-after.ts
 │   ├── dummy.ts
 │   ├── pin-model.ts
 │   ├── vercel-token-pass.ts
 │   └── web-tools.ts
 ├── src/                        # Testable core logic (no Pi runtime required)
+│   ├── compact-after-core.ts
 │   ├── pin-model-core.ts
 │   ├── vercel-token-pass-core.ts
 │   └── web-tools-core.ts
