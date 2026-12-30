@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import extension from "../extensions/compact-after.ts";
+import extension from "../extensions/prepare-to-compact.ts";
 import type { CompactOptions } from "@earendil-works/pi-coding-agent";
 
 interface Notification {
@@ -39,7 +39,7 @@ function createHarness() {
 	extension(pi as never);
 
 	const runCommand = async (args: string) => {
-		await commands.get("compact-after")!.handler(args, ctx as never);
+		await commands.get("prepare-to-compact")!.handler(args, ctx as never);
 	};
 	const settle = async (aborted = false) => {
 		await handlers.get("agent_settled")!({ aborted } as never, ctx as never);
@@ -53,13 +53,13 @@ test("command arms a one-shot compaction for the next settled run", async () => 
 
 	await h.runCommand("");
 	assert.equal(h.compactCalls.length, 0);
-	assert.equal(h.statuses.get("compact-after"), "compact when done");
+	assert.equal(h.statuses.get("prepare-to-compact"), "compact when done");
 	assert.match(h.notifications[0]!.message, /armed for the next completed run/);
 
 	await h.settle();
 	assert.equal(h.compactCalls.length, 1);
 	assert.equal(h.compactCalls[0]!.options?.customInstructions, undefined);
-	assert.equal(h.statuses.get("compact-after"), undefined);
+	assert.equal(h.statuses.get("prepare-to-compact"), undefined);
 	assert.match(h.notifications[1]!.message, /fired; compacting session/);
 
 	// A second settled event must not compact again.
@@ -95,7 +95,7 @@ test("cancel disarms without compacting", async () => {
 
 	await h.runCommand("");
 	await h.runCommand("OFF");
-	assert.equal(h.statuses.get("compact-after"), undefined);
+	assert.equal(h.statuses.get("prepare-to-compact"), undefined);
 	assert.match(h.notifications.at(-1)!.message, /cancelled/);
 
 	await h.settle();

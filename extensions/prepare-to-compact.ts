@@ -1,27 +1,28 @@
 /**
  * One-shot compaction alarm.
  *
- * Arm with `/compact-after` (optionally followed by custom summary instructions)
- * before starting a long task. The next time Pi fully settles, the extension
- * compacts the session once and disarms itself. `/compact-after cancel`
- * disarms an armed alarm, and `/compact-after status` reports its state.
+ * Arm with `/prepare-to-compact` (optionally followed by custom summary
+ * instructions) while a long task is running. The next time Pi fully settles,
+ * the extension compacts the session once and disarms itself.
+ * `/prepare-to-compact cancel` disarms an armed alarm, and
+ * `/prepare-to-compact status` reports its state.
  *
- * See `docs/compact-after.md` for usage and behavior.
+ * See `docs/prepare-to-compact.md` for usage and behavior.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { parseCompactAfterCommand } from "../src/compact-after-core.ts";
+import { parsePrepareToCompactCommand } from "../src/prepare-to-compact-core.ts";
 
-const STATUS_KEY = "compact-after";
+const STATUS_KEY = "prepare-to-compact";
 
 export default function (pi: ExtensionAPI) {
 	let armed = false;
 	let instructions: string | undefined;
 
-	pi.registerCommand("compact-after", {
+	pi.registerCommand("prepare-to-compact", {
 		description: "Compact once after the next agent run settles (optional: cancel, status, or summary instructions)",
 		handler: async (args, ctx) => {
-			const command = parseCompactAfterCommand(args);
+			const command = parsePrepareToCompactCommand(args);
 
 			if (command.action === "status") {
 				ctx.ui.notify(

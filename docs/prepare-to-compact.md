@@ -1,4 +1,4 @@
-# compact-after
+# prepare-to-compact
 
 A one-shot compaction alarm. Send a long-running task, arm the alarm while Pi
 is still working on it (or arm it before sending the task), walk away, and Pi
@@ -8,10 +8,10 @@ automatically and does not repeat on later runs.
 ## Usage
 
 ```text
-/compact-after                                # arm for the next completed run
-/compact-after focus on the API migration     # arm with custom summary instructions
-/compact-after status                         # show armed state
-/compact-after cancel                         # disarm
+/prepare-to-compact                                # arm for the next completed run
+/prepare-to-compact focus on the API migration     # arm with custom summary instructions
+/prepare-to-compact status                         # show armed state
+/prepare-to-compact cancel                         # disarm
 ```
 
 Cancel aliases: `off`, `clear`, `disarm`, `unset`. Status aliases: `show`.
@@ -19,7 +19,7 @@ Cancel aliases: `off`, `clear`, `disarm`, `unset`. Status aliases: `show`.
 Typical workflow:
 
 1. Send the long task prompt.
-2. While Pi is still processing it, type `/compact-after` (optionally with
+2. While Pi is still processing it, type `/prepare-to-compact` (optionally with
    summary instructions) and press Enter.
 3. Walk away. When the task finishes and Pi reaches `agent_settled`, compaction
    runs once.
@@ -39,11 +39,11 @@ While armed, the extension shows `compact when done` in Pi's status area.
 - Consumes (clears) the alarm before calling `ctx.compact()`, so compaction can
   never re-trigger the alarm.
 - The alarm is one-shot: after a run settles, later runs do not compact unless
-  `/compact-after` is armed again.
-- Arming during a run applies to that run: `/compact-after` executes immediately
+  `/prepare-to-compact` is armed again.
+- Arming during a run applies to that run: `/prepare-to-compact` executes immediately
   without aborting or queueing into the active agent run.
 - If the armed run is aborted, the alarm still fires once at `agent_settled`.
-  Use `/compact-after cancel` before aborting if you do not want that.
+  Use `/prepare-to-compact cancel` before aborting if you do not want that.
 - Calls `ctx.compact({ customInstructions, onComplete, onError })`. Completion
   and failure are reported through `ctx.ui.notify`.
 - If the session is already compacted or has nothing old enough to summarize,
@@ -58,5 +58,5 @@ While armed, the extension shows `compact when done` in Pi's status area.
 ## Development
 
 ```bash
-node --test tests/compact-after-core.test.ts tests/compact-after-extension.test.ts
+node --test tests/prepare-to-compact-core.test.ts tests/prepare-to-compact-extension.test.ts
 ```

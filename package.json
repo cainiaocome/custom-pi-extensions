@@ -9,7 +9,7 @@
 	],
 	"pi": {
 		"extensions": [
-			"./extensions/compact-after.ts",
+			"./extensions/prepare-to-compact.ts",
 			"./extensions/dummy.ts",
 			"./extensions/pin-model.ts",
 			"./extensions/vercel-token-pass.ts",
